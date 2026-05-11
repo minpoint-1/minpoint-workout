@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Min.Workout">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Min.Workout</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#111;color:#f0f0f0;font-size:15px}
+.app{max-width:430px;margin:0 auto;padding:0 0 110px;min-height:100vh}
+
+/* HEADER */
+.header{padding:16px 16px 0;position:sticky;top:0;background:#111;z-index:10;border-bottom:0.5px solid #2a2a2a}
+.app-title{font-size:13px;font-weight:600;color:#1D9E75;letter-spacing:0.5px;margin-bottom:10px;text-transform:uppercase}
+.block-tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.block-tabs::-webkit-scrollbar{display:none}
+.block-tab{flex-shrink:0;padding:6px 13px;border-radius:8px;border:0.5px solid #333;font-size:12px;font-weight:500;cursor:pointer;background:#1a1a1a;color:#888;font-family:inherit;transition:all 0.15s}
+.block-tab.active{background:#1D9E75;border-color:#1D9E75;color:#fff}
+.week-tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.week-tabs::-webkit-scrollbar{display:none}
+.week-tab{flex-shrink:0;padding:5px 11px;border-radius:7px;border:0.5px solid #2a2a2a;font-size:11px;font-weight:500;cursor:pointer;background:#1a1a1a;color:#666;font-family:inherit;transition:all 0.15s}
+.week-tab.active{background:#0F6E56;border-color:#0F6E56;color:#fff}
+
+/* DAY TABS */
+.day-tabs{display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto;scrollbar-width:none}
+.day-tabs::-webkit-scrollbar{display:none}
+.day-tab{flex-shrink:0;padding:9px 15px;border-radius:9px;border:0.5px solid #2a2a2a;font-size:12px;font-weight:600;cursor:pointer;background:#1a1a1a;color:#666;font-family:inherit;transition:all 0.15s}
+.day-tab.active{background:#1a1a1a;border-color:#1D9E75;color:#1D9E75;border-width:1.5px}
+
+/* PROGRESS */
+.progress-bar{height:2px;background:#222;margin:10px 16px 0}
+.progress-fill{height:100%;background:#1D9E75;transition:width 0.35s;border-radius:1px}
+
+/* SESSION */
+.session-content{padding:14px 16px 0}
+.session-title{font-size:16px;font-weight:600;color:#f0f0f0;margin-bottom:3px}
+.session-subtitle{font-size:12px;color:#666;margin-bottom:12px}
+.session-note{font-size:12px;color:#888;padding:8px 12px;background:#1a1a1a;border-radius:8px;border-left:2px solid #1D9E75;margin-bottom:12px;line-height:1.6}
+
+/* EXERCISE CARDS */
+.exercise-card{background:#1a1a1a;border-radius:13px;border:0.5px solid #2a2a2a;padding:13px 14px;margin-bottom:8px;cursor:pointer;transition:border-color 0.15s,background 0.15s;active:scale(0.98)}
+.exercise-card.done{border-color:#1D9E75;background:#0a1f18}
+.exercise-card.done .ex-name{color:#1D9E75}
+.ex-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ex-name{font-size:14px;font-weight:600;color:#e8e8e8;flex:1;margin-right:8px;line-height:1.3}
+.ex-check{width:24px;height:24px;border-radius:50%;border:1.5px solid #333;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;transition:all 0.15s}
+.exercise-card.done .ex-check{background:#1D9E75;border-color:#1D9E75}
+.ex-pills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{padding:4px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.pill-sets{background:#0d2035;color:#5ba3d9}
+.pill-weight{background:#211a08;color:#c08a30}
+.pill-rpe{background:#1f0d18;color:#b06090}
+.pill-note{background:#1e1e1e;color:#666;border:0.5px solid #2a2a2a;font-weight:400}
+
+/* DELOAD */
+.deload-msg{text-align:center;padding:50px 24px;color:#666;font-size:14px;line-height:2;background:#1a1a1a;border-radius:13px;border:0.5px solid #2a2a2a}
+.deload-msg .deload-icon{font-size:32px;margin-bottom:12px}
+.deload-msg strong{color:#888;display:block;margin-bottom:8px;font-size:15px}
+
+/* TIMER DOCK */
+.timer-dock{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#161616;border-top:0.5px solid #2a2a2a;padding:12px 16px 28px;z-index:20}
+.timer-presets{display:flex;gap:6px;margin-bottom:10px}
+.timer-preset-btn{flex:1;padding:8px 4px;border-radius:9px;border:0.5px solid #2a2a2a;font-size:12px;font-weight:600;cursor:pointer;background:#1a1a1a;color:#666;font-family:inherit;transition:all 0.15s}
+.timer-preset-btn.selected{background:#1D9E75;border-color:#1D9E75;color:#fff}
+.timer-row{display:flex;align-items:center;gap:8px}
+.timer-display{font-size:30px;font-weight:700;color:#f0f0f0;min-width:76px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.timer-display.active{color:#1D9E75}
+.timer-display.warning{color:#c08a30}
+.timer-display.done-flash{color:#5ba3d9}
+.timer-btn{flex:1;padding:11px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s}
+.timer-btn.start{background:#1D9E75;color:#fff}
+.timer-btn.stop{background:#1a1a1a;border:0.5px solid #333;color:#888}
+.timer-btn.reset-btn{background:#1a1a1a;border:0.5px solid #2a2a2a;color:#555;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="app-title">Min.Workout</div>
+    <div class="block-tabs" id="blockTabs"></div>
+    <div class="week-tabs" id="weekTabs"></div>
+  </div>
+  <div class="day-tabs" id="dayTabs"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="session-content" id="sessionContent"></div>
+</div>
+
+<div class="timer-dock">
+  <div class="timer-presets" id="timerPresets"></div>
+  <div class="timer-row">
+    <div class="timer-display" id="timerDisplay">1:00</div>
+    <button class="timer-btn start" id="timerStartBtn" onclick="toggleTimer()">시작</button>
+    <button class="timer-btn reset-btn" onclick="resetTimer()">리셋</button>
+  </div>
+</div>
+
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+const BLOCKS=[
+  {label:'블록1 — 볼륨',shortLabel:'블록1',weeks:4,rpeLabel:'RPE 7~8'},
+  {label:'블록2 — 강도',shortLabel:'블록2',weeks:4,rpeLabel:'RPE 8~9'},
+  {label:'블록3 — 고중량',shortLabel:'블록3',weeks:3,rpeLabel:'RPE 8~9+'},
+  {label:'블록4 — 디로드',shortLabel:'블록4',weeks:1,rpeLabel:'RPE 5~6'},
+];
+const DAYS=[
+  {label:'Day 1',name:'Upper Push + 하체 전면'},
+  {label:'Day 2',name:'Upper Pull + 하체 후면'},
+  {label:'Day 3',name:'Upper Push 변형'},
+  {label:'Day 4',name:'Upper Pull + 코어'},
+];
+const PRESETS=[{label:'1분',secs:60},{label:'1:30',secs:90},{label:'2분',secs:120},{label:'3분',secs:180}];
+
+function getExercises(b,w,d){
+  if(b===3) return [{_deload:true}];
+  const mult=b===0?1:b===1?1.05:1.1;
+  const wMult=w===0?0.9:w===1?0.95:w===2?1.0:1.025;
+  const m=(kg)=>Math.round((kg*mult*wMult)/2.5)*2.5;
+  if(d===0) return [
+    {name:'바벨 백 스쿼트',sets:(b===2?'3':'4')+'×8',weight:`${m(110)}kg`,rpe:b===0?'7':'8~9',note:w===0?'보정 주간':''},
+    {name:'인클라인 바벨프레스',sets:'4×8',weight:`${m(75)}kg`,rpe:b===0?'7~8':'8~9',note:'⭐ 인클라인'},
+    {name:'덤벨 오버헤드프레스',sets:'3×12',weight:`${Math.round(m(16))}kg`,rpe:'7',note:'통증 없는 범위'},
+    {name:'인클라인 덤벨프레스',sets:'3×12',weight:`${Math.round(m(24))}kg`,rpe:'7'},
+    {name:'레터럴레이즈 (덤벨)',sets:'3×15',weight:`${Math.round(m(12))}kg`,rpe:'7',note:'스윙 금지'},
+    {name:'트라이셉 푸시다운',sets:'3×12',weight:`${Math.round(m(22))}kg`,rpe:'7'},
+    {name:'레그 익스텐션',sets:'3×15',weight:'현장설정',rpe:'7'},
+  ];
+  if(d===1) return [
+    {name:'컨벤셔널 데드리프트',sets:'4×5',weight:`${m(115)}kg`,rpe:b===0?'7':'8~9',note:w===0?'보정 주간':''},
+    {name:'바벨 벤트오버로우',sets:'4×8',weight:`${m(70)}kg`,rpe:b===0?'7~8':'8~9'},
+    {name:'랫풀다운 (바)',sets:'3×10',weight:`${m(65)}kg`,rpe:'7~8'},
+    {name:'덤벨로우',sets:'3×12',weight:`${Math.round(m(32))}kg`,rpe:'7'},
+    {name:'루마니안 데드리프트',sets:'3×10',weight:`${m(100)}kg`,rpe:'7'},
+    {name:'페이스풀 (케이블)',sets:'3×15',weight:'가볍게',rpe:'6~7',note:'어깨 안정화'},
+    {name:'덤벨컬',sets:'3×12',weight:`${Math.round(m(16))}kg`,rpe:'7',note:'⭐ 좋아하는 운동'},
+  ];
+  if(d===2) return [
+    {name:'바벨 벤치프레스',sets:'4×8',weight:`${m(80)}kg`,rpe:b===0?'7~8':'8~9',note:'플랫 각도'},
+    {name:'머신 체스트프레스',sets:'3×12',weight:'현장설정',rpe:'7'},
+    {name:'케이블 플라이',sets:'3×15',weight:'현장설정',rpe:'7',note:'스트레치 집중'},
+    {name:'덤벨 오버헤드프레스',sets:'3×12',weight:`${Math.round(m(16))}kg`,rpe:'7'},
+    {name:'리어델트 플라이 (머신)',sets:'3×15',weight:'현장설정',rpe:'7'},
+    {name:'레터럴레이즈 (케이블)',sets:'3×15',weight:'현장설정',rpe:'7'},
+    {name:'스컬크러셔',sets:'3×12',weight:`${Math.round(m(28))}kg`,rpe:'7'},
+    {name:'레그프레스',sets:'4×12',weight:`${m(140)}kg`,rpe:'7',note:'세션 마지막'},
+  ];
+  if(d===3) return [
+    {name:'풀업 (맨몸)',sets:b===0?'4×AMRAP':'4×AMRAP+',weight:'맨몸',rpe:b===0?'7~8':'8~9',note:'횟수 기록'},
+    {name:'케이블로우 (시티드)',sets:'4×10',weight:`${m(60)}kg`,rpe:b===0?'7~8':'8~9'},
+    {name:'체스트 서포티드로우',sets:'3×12',weight:`${m(55)}kg`,rpe:'7~8'},
+    {name:'친업',sets:'3×AMRAP',weight:'맨몸',rpe:'7'},
+    {name:'힙 쓰러스트 (바벨)',sets:'4×10',weight:`${m(80)}kg`,rpe:'7~8'},
+    {name:'레그컬 (라잉)',sets:'3×12',weight:`${m(55)}kg`,rpe:'7'},
+    {name:'케이블 크런치',sets:'3×15',weight:'현장설정',rpe:'7'},
+    {name:'행잉 레그레이즈',sets:'3×12',weight:'맨몸',rpe:'7'},
+    {name:'바벨컬',sets:'3×10',weight:`${Math.round(m(38))}kg`,rpe:'7'},
+  ];
+  return [];
+}
+
+let state={block:0,week:0,day:0};
+let done={};
+try{done=JSON.parse(localStorage.getItem('mp_done')||'{}');}catch(e){}
+function saveKey(){return `${state.block}_${state.week}_${state.day}`;}
+function getDone(){return done[saveKey()]||[];}
+function setDone(arr){done[saveKey()]=arr;try{localStorage.setItem('mp_done',JSON.stringify(done));}catch(e){}}
+
+let timerSecs=60,timerSelected=0,timerRunning=false,timerCurrent=60,timerInterval=null;
+
+function render(){renderBlockTabs();renderWeekTabs();renderDayTabs();renderSession();renderTimerPresets();updateTimerDisplay();}
+
+function renderBlockTabs(){
+  document.getElementById('blockTabs').innerHTML=BLOCKS.map((b,i)=>`<button class="block-tab${state.block===i?' active':''}" onclick="setBlock(${i})">${b.shortLabel}</button>`).join('');
+}
+function renderWeekTabs(){
+  const weeks=BLOCKS[state.block].weeks;
+  document.getElementById('weekTabs').innerHTML=Array.from({length:weeks},(_,i)=>`<button class="week-tab${state.week===i?' active':''}" onclick="setWeek(${i})">${i+1}주차</button>`).join('');
+}
+function renderDayTabs(){
+  document.getElementById('dayTabs').innerHTML=DAYS.map((d,i)=>`<button class="day-tab${state.day===i?' active':''}" onclick="setDay(${i})">${d.label}</button>`).join('');
+}
+function renderSession(){
+  const exs=getExercises(state.block,state.week,state.day);
+  const doneList=getDone();
+  const b=BLOCKS[state.block];
+  let html=`<div class="session-title">${DAYS[state.day].name}</div><div class="session-subtitle">${b.label} · ${state.week+1}주차 · ${b.rpeLabel}</div>`;
+  if(state.week===0&&state.block===0) html+=`<div class="session-note">⚡ 1주차 보정 주간 — 실제 RPE 체크하며 중량 조정</div>`;
+  if(exs[0]&&exs[0]._deload){
+    html+=`<div class="deload-msg"><div class="deload-icon">🧘</div><strong>디로드 주간</strong>전체 중량 40~50% 감량<br>세트수 절반으로 축소<br>완전 회복 + 다음 사이클 준비<br><br>RPE 목표: 5~6</div>`;
+    document.getElementById('sessionContent').innerHTML=html;
+    updateProgress(0,1);return;
+  }
+  exs.forEach((ex,i)=>{
+    const isDone=doneList.includes(i);
+    html+=`<div class="exercise-card${isDone?' done':''}" onclick="toggleDone(${i})">
+      <div class="ex-header"><span class="ex-name">${ex.name}</span><span class="ex-check">${isDone?'✓':''}</span></div>
+      <div class="ex-pills">
+        <span class="pill pill-sets">${ex.sets}</span>
+        <span class="pill pill-weight">${ex.weight}</span>
+        <span class="pill pill-rpe">RPE ${ex.rpe}</span>
+        ${ex.note?`<span class="pill pill-note">${ex.note}</span>`:''}
+      </div></div>`;
+  });
+  document.getElementById('sessionContent').innerHTML=html;
+  updateProgress(doneList.length,exs.length);
+}
+function updateProgress(d,t){document.getElementById('progressFill').style.width=(t>0?(d/t)*100:0)+'%';}
+function toggleDone(idx){const l=[...getDone()];const p=l.indexOf(idx);if(p>=0)l.splice(p,1);else l.push(idx);setDone(l);renderSession();}
+function setBlock(i){state.block=i;state.week=0;render();}
+function setWeek(i){state.week=i;render();}
+function setDay(i){state.day=i;render();}
+function renderTimerPresets(){
+  document.getElementById('timerPresets').innerHTML=PRESETS.map((p,i)=>`<button class="timer-preset-btn${timerSelected===i?' selected':''}" onclick="selectPreset(${i})">${p.label}</button>`).join('');
+}
+function selectPreset(i){timerSelected=i;timerSecs=PRESETS[i].secs;resetTimer();renderTimerPresets();}
+function updateTimerDisplay(){
+  const m=Math.floor(timerCurrent/60),s=timerCurrent%60;
+  const el=document.getElementById('timerDisplay');
+  el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  el.className='timer-display'+(timerRunning?(timerCurrent<=10?' warning':' active'):'');
+}
+function toggleTimer(){
+  if(timerRunning){
+    clearInterval(timerInterval);timerRunning=false;
+    const b=document.getElementById('timerStartBtn');b.textContent='시작';b.className='timer-btn start';
+  } else {
+    if(timerCurrent<=0)timerCurrent=timerSecs;
+    timerRunning=true;
+    const b=document.getElementById('timerStartBtn');b.textContent='정지';b.className='timer-btn stop';
+    timerInterval=setInterval(()=>{
+      timerCurrent--;updateTimerDisplay();
+      if(timerCurrent<=0){
+        clearInterval(timerInterval);timerRunning=false;
+        const b=document.getElementById('timerStartBtn');b.textContent='시작';b.className='timer-btn start';
+        try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(0.3,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.5);o.start();o.stop(c.currentTime+0.5);}catch(e){}
+      }
+    },1000);
+  }
+  updateTimerDisplay();
+}
+function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerCurrent=timerSecs;const b=document.getElementById('timerStartBtn');b.textContent='시작';b.className='timer-btn start';updateTimerDisplay();}
+render();
+</script>
+</body>
+</html>
